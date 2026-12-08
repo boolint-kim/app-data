@@ -186,38 +186,51 @@ function kakaoGet(reqPath) {
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-// 좌표(lng=x, lat=y) → 서울 자치구명. 실패/서울밖이면 ''
+// 좌표(lng=x, lat=y) → { gu, out }
+//  - 서울이면 gu = 자치구명
+//  - 카카오가 답했는데 서울이 아니면 out = "경기도 고양시" (서울시 발주 · 현장은 서울 밖 — 2026-12-08 실측 192건)
+//  - 오류·결과 없음이면 둘 다 '' → 다음 실행에서 다시 묻는다
 async function guByCoord(lng, lat) {
   try {
     const res = await kakaoGet(`/v2/local/geo/coord2regioncode.json?x=${lng}&y=${lat}`);
     const docs = res && res.documents;
-    if (!docs || !docs.length) return '';
+    if (!docs || !docs.length) return { gu: '', out: '' };
     for (const d of docs) {                       // region_2depth_name = 시군구
       const gu = (d.region_2depth_name || '').trim();
-      if (SEOUL_GU.has(gu)) return gu;
+      if (SEOUL_GU.has(gu)) return { gu, out: '' };
     }
-    return '';
+    const d0 = docs[0];
+    const sigungu = (d0.region_2depth_name || '').trim().split(/\s+/)[0];   // "고양시 덕양구" → "고양시"
+    return { gu: '', out: [(d0.region_1depth_name || '').trim(), sigungu].filter(Boolean).join(' ') || '서울 밖' };
   } catch (e) {
-    return '';
+    return { gu: '', out: '' };
   }
 }
 
-// 자치구 부여: 이전 construct_data.json의 gu를 캐시로 재사용,
-// 신규 pjt_cd만 역지오코딩(쿼터·시간 절약).
-async function enrichGu(items, prevGu) {
-  let cached = 0, geocoded = 0, failed = 0, skipped = 0;
+// 자치구 부여: 이전 construct_data.json 의 gu·gu_out 을 캐시로 재사용,
+// 신규 pjt_cd 와 지난번에 오류였던 것만 역지오코딩(쿼터·시간 절약).
+// gu_out(서울 밖 시군구)도 캐시한다 — 안 하면 서울 밖 현장을 매일 다시 묻는다.
+// 앱에서는 gu 가 '' 이라 지금처럼 '기타' 로 묶인다(gu_out 은 앱이 읽지 않는 추가 칸).
+async function enrichGu(items, prevGu, prevOut) {
+  let cached = 0, geocoded = 0, outside = 0, cachedOut = 0, failed = 0, skipped = 0;
   for (const it of items) {
     const prev = prevGu[it.pjt_cd];
     if (prev) { it.gu = prev; cached++; continue; }
+    const prevO = prevOut[it.pjt_cd];
+    if (prevO) { it.gu = ''; it.gu_out = prevO; cachedOut++; continue; }
     const lng = parseFloat(it.lng), lat = parseFloat(it.lat);
     if (!KAKAO_API_KEY || !isFinite(lng) || !isFinite(lat) || (lng === 0 && lat === 0)) {
       it.gu = ''; skipped++; continue;
     }
-    it.gu = await guByCoord(lng, lat);
-    if (it.gu) geocoded++; else failed++;
+    const r = await guByCoord(lng, lat);
+    it.gu = r.gu;
+    if (r.gu) geocoded++;
+    else if (r.out) { it.gu_out = r.out; outside++; }
+    else failed++;
     await sleep(GEOCODE_DELAY_MS);
   }
-  console.log(`   자치구 부여: 캐시 ${cached}, 신규지오코딩 ${geocoded}, 실패 ${failed}, 좌표없음 ${skipped}`);
+  console.log(`   자치구 부여: 캐시 ${cached}, 서울밖 캐시 ${cachedOut}, 신규지오코딩 ${geocoded}, 신규 서울밖 ${outside}, 실패 ${failed}, 좌표없음 ${skipped}`);
+  return outside;
 }
 
 // construct_new.json 용 축약 항목
@@ -266,16 +279,18 @@ async function main() {
   const existing = loadExisting();
   const prevItems = (existing && Array.isArray(existing.items)) ? existing.items : [];
   const prevGu = {};
+  const prevOut = {};
   const prevSet = new Set();
   let existingHasGu = false;
   for (const it of prevItems) {
     prevSet.add(it.pjt_cd);
     if (it.gu !== undefined) { existingHasGu = true; if (it.gu) prevGu[it.pjt_cd] = it.gu; }
+    if (it.gu_out) prevOut[it.pjt_cd] = it.gu_out;
   }
   const bootstrap = prevItems.length === 0;   // 최초 실행이면 전체를 신규로 보지 않음(시드)
 
   // 자치구 부여 (이전 gu 캐시 재사용, 신규 pjt_cd만 역지오코딩)
-  await enrichGu(items, prevGu);
+  const newOutside = await enrichGu(items, prevGu, prevOut);
 
   // 신규 사업장 = 이전 스냅샷에 없던 pjt_cd
   const newItems = bootstrap ? [] : items.filter(it => it.pjt_cd && !prevSet.has(it.pjt_cd));
@@ -283,8 +298,8 @@ async function main() {
 
   if (!fs.existsSync(PUBLIC_DIR)) fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 
-  // construct_data 저장: 데이터 변경 or gu 최초 부여 시
-  const needSaveData = hasChanges(items, existing) || !existingHasGu;
+  // construct_data 저장: 데이터 변경 or gu 최초 부여 or 서울 밖 판정을 새로 얻었을 때(캐시로 남기려고)
+  const needSaveData = hasChanges(items, existing) || !existingHasGu || newOutside > 0;
   if (needSaveData) {
     const version = readVersion() + 1;
     fs.writeFileSync(DATA_FILE, JSON.stringify({ items }, null, 2), 'utf-8');

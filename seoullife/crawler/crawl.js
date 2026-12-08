@@ -319,7 +319,7 @@ function loadExistingData() {
   return null;
 }
 
-// 데이터 변경 확인 (건수 / 진행단계 / 세대수 변화)
+// 데이터 변경 확인 (건수 / 진행단계 / 세대수 / 좌표 변화 — 좌표는 coords_override 수정을 반영하려고 2026-12-08 추가)
 function hasChanges(newItems, existingData) {
   if (!existingData || !existingData.items) return true;
   if (newItems.length !== existingData.items.length) return true;
@@ -331,11 +331,11 @@ function hasChanges(newItems, existingData) {
 
   const existingMap = {};
   for (const item of existingData.items) {
-    existingMap[item.reprsnt_jibun + '|' + item.cafe_nm] = item.progrs_sttus + '|' + (item.sum_bildng_co || 0);
+    existingMap[item.reprsnt_jibun + '|' + item.cafe_nm] = item.progrs_sttus + '|' + (item.sum_bildng_co || 0) + '|' + (item.x || 0) + '|' + (item.y || 0);
   }
   for (const item of newItems) {
     const key = item.reprsnt_jibun + '|' + item.cafe_nm;
-    if (existingMap[key] !== item.progrs_sttus + '|' + (item.sum_bildng_co || 0)) return true;
+    if (existingMap[key] !== item.progrs_sttus + '|' + (item.sum_bildng_co || 0) + '|' + (item.x || 0) + '|' + (item.y || 0)) return true;
   }
   return false;
 }

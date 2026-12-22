@@ -8,6 +8,8 @@ GitHub Actions(매일 03:10 KST)가 크롤 결과(`seoullife/public`, `busanlife
 | `seoullife/public` | SeoulLife Android·iOS | **Actions 자동**(`seoullife/crawler/*.js`). 손으로 고치지 말 것 | 운영 |
 | `busanlife` | BusanLife Android·iOS | `maintain_lookup.json` 은 사람(아래) · `maintain_step*` 는 Actions 자동(`busanlife/crawler/README.md`) | 운영 |
 | `junsewolse` | JunseWolse Android·iOS | `rates.json`·`links.json` 사람(아래) | 운영 |
+| `realestatecal` | RealEstateCal Android·iOS | `rates.json` 사람(아래) | 준비 — 앱 미출시 |
+| `acqtax` | AcqTax Android·iOS | `rates.json` 사람(아래) | 준비 — 앱 미출시 |
 | `mysalary` | MySalary Android·iOS | `rates.json` 생성 스크립트(아래) | 운영 |
 | `universe` | UniverseX Android·iOS + universe-api 워커 | `universe/README.md` | 운영 (레포 파일 수의 대부분) |
 | `infographic` + `<앱>/infographic.json` 11개 | 부동산 앱 11개(Android·iOS) | `infographic/hub.json` → `build.js`(아래) | 운영 |
@@ -36,6 +38,11 @@ junsewolse/rates.json — 전월세 전환율 법정 비율 (전월세 임대계
 junsewolse/links.json — 외부 링크(표준계약서·인터넷등기소·임대차 신고·법령 조문) + 주택임대차 신고 기준 (2026-10-06~, 앱 1.2.3 / iOS 1.4 부터 읽음)
 정부 사이트 주소가 바뀌면 해당 url 만 수정 → push. https + *.go.kr 만 허용(아니면 앱이 그 항목을 버린다)
 신고 기준(depositOver 6000 · rentOver 30, 만원 '초과')은 부동산거래신고법 시행령 제4조의3 이 바뀔 때만
+
+## realestatecal · acqtax
+realestatecal/rates.json — 중개보수 상한요율표 / acqtax/rates.json — 취득세 세율·자경농민 감면 기한 (2026-12-22~, 중개보수·취득세 계산기 Android·iOS 다음 버전부터 읽음)
+**앱 코드(양 플랫폼)·웹(calc-kr)을 먼저 고친 뒤** 여기를 맞춘다 → `~/server/calc-kr/parity/values.sh` → push(pre-push 훅이 다시 돌린다). 하나라도 어긋나면 앱이 파일 전체를 버린다
+junsewolse/rates.json 도 같은 스크립트가 대조한다
 
 ## lifegrid
 lifegrid/events.json — 고정 이벤트 카탈로그(정본, 앱에 같은 사본 번들). 항목은 지우지 말고 `enabled:false`

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "_comment": "취득세 계산기(AcqTax) 세율. Android·iOS 공용. 앱은 시작 시 받아 캐시하고 다음 실행부터 적용한다(앱 번들값이 정본 — 수신 실패면 번들값). rates 한 줄 = [취득세, 농어촌특별세, 지방교육세] 단위 %. 주택 매매 중과 5개(houseTwoAdjusted·houseThreeAdjusted·houseThree·houseFour·houseCorp)는 세율 대신 \"basic\" 을 쓰면 중과 없이 기본세율(1~3%)로 계산한다. 주택 농특세는 전용 85제곱미터 이하면 앱이 0 으로 만든다. 여기 없는 것 = 기본세율 1~3% 산식(6억·9억), 중과 제외 1억·2억(화면 설명 글과 한 몸) — 바뀌면 앱 업데이트. jagyungUntil 은 자경농민 감면 적용기한(yyyy.M.d, 화면에 표시), 감면이 없어지면 jagyungEnabled 를 false 로(체크박스가 사라진다). 검증은 파일 전체 단위 — 항목이 모두 있고 취득세 0.5~20(자경농민은 0~20) · 농특세 0~3 · 교육세 0~3 · giftHeavyMin 1억~100억(원)이어야 한다. 하나라도 어긋나면 앱은 파일 전체를 버린다. 고치기 전에 앱 코드(AcqRates)와 웹(calc-kr acqtax.js)을 먼저 맞추고 ~/server/calc-kr/parity/values.sh 를 돌린다. dev 환경이 없다.",
+  "jagyungEnabled": true,
+  "jagyungUntil": "2026.12.31",
+  "giftHeavyMin": 300000000,
+  "rates": {
+    "etcTrade": [4, 0.2, 0.4],
+    "etcInherit": [2.8, 0.2, 0.16],
+    "etcOriginal": [2.8, 0.2, 0.16],
+    "etcGift": [3.5, 0.2, 0.3],
+    "farmTrade": [3, 0.2, 0.2],
+    "farmInherit": [2.3, 0.2, 0.06],
+    "farmGift": [3.5, 0.2, 0.3],
+    "farmOriginal": [2.8, 0.2, 0.16],
+    "jagyungTrade": [1.5, 0, 0.1],
+    "jagyungInherit": [1.15, 0, 0.03],
+    "jagyungGift": [1.75, 0, 0.15],
+    "houseTwoAdjusted": [8, 0.6, 0.4],
+    "houseThreeAdjusted": [12, 1, 0.4],
+    "houseThree": [8, 0.6, 0.4],
+    "houseFour": [12, 1, 0.4],
+    "houseCorp": [12, 1, 0.4],
+    "houseInherit": [2.8, 0.2, 0.16],
+    "houseInheritOne": [0.8, 0.2, 0.16],
+    "houseOriginal": [2.8, 0.2, 0.16],
+    "houseGift": [3.5, 0.2, 0.3],
+    "houseGiftHeavy": [12, 1, 0.4]
+  }
+}

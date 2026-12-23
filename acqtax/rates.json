@@ -14,7 +14,7 @@
     "farmGift": [3.5, 0.2, 0.3],
     "farmOriginal": [2.8, 0.2, 0.16],
     "jagyungTrade": [1.5, 0, 0.1],
-    "jagyungInherit": [1.15, 0, 0.03],
+    "jagyungInherit": [0.15, 0, 0.03],
     "jagyungGift": [1.75, 0, 0.15],
     "houseTwoAdjusted": [8, 0.6, 0.4],
     "houseThreeAdjusted": [12, 1, 0.4],
@@ -22,7 +22,7 @@
     "houseFour": [12, 1, 0.4],
     "houseCorp": [12, 1, 0.4],
     "houseInherit": [2.8, 0.2, 0.16],
-    "houseInheritOne": [0.8, 0.2, 0.16],
+    "houseInheritOne": [0.8, 0, 0.16],
     "houseOriginal": [2.8, 0.2, 0.16],
     "houseGift": [3.5, 0.2, 0.3],
     "houseGiftHeavy": [12, 1, 0.4]

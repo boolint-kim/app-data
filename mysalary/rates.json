@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "year": 2026,
-  "pension": {"employeeRate":0.0475,"upperBase":6590000,"lowerBase":410000,"baseAppliedFrom":"2026-07-01"},
+  "year": 2027,
+  "pension": {"employeeRate":0.05,"upperBase":6590000,"lowerBase":410000,"baseAppliedFrom":"2026-07-01"},
   "health": {"employeeRate":0.03595},
-  "care": {"rateOfHealthPremium":0.13140472878998607},
-  "employment": {"employeeRate":0.009},
+  "care": {"rateOfHealthPremium":0.13899860917941584},
+  "employment": {"employeeRate":0.01},
   "localIncomeTaxRate": 0.1,
-  "minWage": 10320,
+  "minWage": 10700,
   "incomeTax": {
     "effectiveFrom": "2026-03-01",
     "unit": 1000,
@@ -668,6 +668,5 @@
       {"over":87000,"upTo":null,"add":31034600,"mul":1,"rate":0.45}
     ],
     "childDeduction": {"one":20830,"two":45830,"perExtraOver2":33330}
-  },
-  "next": {"year":2027,"effectiveFrom":"2027-01-01","pension":{"employeeRate":0.05,"upperBase":6590000,"lowerBase":410000,"baseAppliedFrom":"2026-07-01"},"health":{"employeeRate":0.03595},"care":{"rateOfHealthPremium":0.13899860917941584},"employment":{"employeeRate":0.01},"minWage":10700}
+  }
 }

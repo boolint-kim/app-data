@@ -28,22 +28,22 @@ const XLSX = require("xlsx");
 // 출처: ~/AndroidStudioProjects/MySalary/docs/data/rates-2026.md
 // (기억이나 추정으로 채우지 말 것 — 유일한 출처는 위 문서와 원본 엑셀)
 const SCHEMA_VERSION = 1;
-const YEAR = 2026;
+const YEAR = 2027;
 
 const PENSION = {
-  employeeRate: 0.0475,      // 근로자 4.75% (총 9.5%)
+  employeeRate: 0.05,        // 근로자 5% (총 10%)
   upperBase: 6590000,        // 기준소득월액 상한
   lowerBase: 410000,         // 기준소득월액 하한
   baseAppliedFrom: "2026-07-01", // 상·하한 적용 시작 (매년 7월 갱신)
 };
 const HEALTH = { employeeRate: 0.03595 };          // 근로자 3.595% (총 7.19%)
-// 장기요양 = 건강보험료 × (장기요양보험료율 0.9448% ÷ 건강보험료율 7.19%).
+// 장기요양 = 건강보험료 × (장기요양보험료율 0.9994% ÷ 건강보험료율 7.19%).
 // 공단(4insure.or.kr)이 비율식을 그대로 쓰므로 0.1314 로 반올림하면 경계 월급여에서
 // 10원 어긋난다(예: 월급여 2,004,729원 → 공단 9,470 vs 반올림값 9,460). 나눗셈 유지할 것.
-const CARE = { rateOfHealthPremium: 0.9448 / 7.19 };
-const EMPLOYMENT = { employeeRate: 0.009 };        // 고용보험(실업급여) 0.9%
+const CARE = { rateOfHealthPremium: 0.9994 / 7.19 };
+const EMPLOYMENT = { employeeRate: 0.01 };         // 고용보험(실업급여) 1.0% (총 2.0%)
 const LOCAL_INCOME_TAX_RATE = 0.1;                 // 지방소득세 = 소득세 × 10%
-const MIN_WAGE = 10320;                            // 2026 최저시급
+const MIN_WAGE = 10700;                            // 2027 최저시급
 
 // ── 다음 개정(next) ───────────────────────────────────────────────────────────
 // 시행 전인 다음 연도 값. 앱 1.0.2+ 는 effectiveFrom 이 되면 기기 날짜로 스스로 넘어가고,
@@ -54,19 +54,10 @@ const MIN_WAGE = 10320;                            // 2026 최저시급
 //   국민연금 10%(본인 5%) — 2025 연금개혁법, 2026 9.5% 에서 매년 0.5%p
 //   건강보험 7.19% 동결 — 2026-09-08 건정심 의결 (세계일보 20260908511434)
 //   장기요양 0.9994% — 건강보험료 대비 13.90% (병원신문 252013). 비율식 그대로 둘 것
-//   고용보험 2.0%(본인 1.0%) — ⚠️ 2026-09-01 고용보험위원회 심의, 시행령 개정 연내 예정(경향 202609012118015).
-//                              시행령 의결 확인 전에는 원격 배포하지 말 것
+//   고용보험 2.0%(본인 1.0%) — 2026-12-29 국무회의 의결(파이낸셜뉴스 202612291510406690)
 //   최저시급 10,700원 — 2026-07 최저임금위원회 의결, 고용노동부 고시
 //   국민연금 상·하한은 2027-07 갱신 전까지 현행 유지
-const NEXT = {
-  year: 2027,
-  effectiveFrom: "2027-01-01",
-  pension: { employeeRate: 0.05, upperBase: 6590000, lowerBase: 410000, baseAppliedFrom: "2026-07-01" },
-  health: { employeeRate: 0.03595 },
-  care: { rateOfHealthPremium: 0.9994 / 7.19 },
-  employment: { employeeRate: 0.01 },
-  minWage: 10700,
-};
+const NEXT = null; // 2027 값은 2027-01-02 위 상수로 승격. 다음은 2028 요율 확정 뒤 같은 모양(year·effectiveFrom·요율)으로 채운다
 
 const INCOME_TAX_EFFECTIVE_FROM = "2026-03-01";    // 2026.2.27 개정, 2026.3.1 시행
 const UNIT = 1000;                                 // 월급여액 구간 단위: 천원
